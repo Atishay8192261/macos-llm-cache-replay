@@ -50,6 +50,7 @@ def arguments():
     parser.add_argument("--prefix-words", type=int, default=1500)
     parser.add_argument("--turn-words", type=int, default=250)
     parser.add_argument("--context", type=int, default=8192)
+    parser.add_argument("--chat", action="store_true", help="replay actual assistant replies through /api/chat")
     parser.add_argument("--disk-cache-mib", type=int, default=1024, help="persistent cache budget, 0 disables")
     parser.add_argument("--unload-before-repeat", action="store_true")
     parser.add_argument("--cache-trace", action="store_true")
@@ -89,15 +90,18 @@ def request(address, path, data=None, timeout=90):
 
 
 def generate(address, data, record_text):
+    chat = "messages" in data
+    path = "/api/chat" if chat else "/api/generate"
     started = time.monotonic_ns()
     first_text = None
     chunks = []
-    with http_response(address, "/api/generate", data) as response:
+    with http_response(address, path, data) as response:
         for line in response:
             piece = json.loads(line)
             if "error" in piece:
                 raise RuntimeError(piece["error"])
-            if chunk := piece.get("response"):
+            chunk = piece.get("message", {}).get("content") if chat else piece.get("response")
+            if chunk:
                 if first_text is None:
                     first_text = time.monotonic_ns()
                 chunks.append(chunk)
@@ -113,7 +117,7 @@ def generate(address, data, record_text):
                 }
                 if record_text:
                     timing["output_text"] = reply
-                return piece, timing
+                return piece, timing, reply
     raise RuntimeError("Ollama closed the stream before reporting completion")
 
 
@@ -222,6 +226,15 @@ def system_counters():
     }
 
 
+def sessions_to_replay(args):
+    return range(args.sessions) if args.session is None else (args.session,)
+
+
+def turn_order(args):
+    order = [(session, turn) for turn in range(args.turns) for session in sessions_to_replay(args)]
+    return sorted(order) if args.schedule == "serial" else order
+
+
 def prompts(args):
     rngs = [random.Random(session) for session in range(args.sessions)]
     histories = [
@@ -229,17 +242,32 @@ def prompts(args):
         + " ".join(rng.choices(WORDS, k=args.prefix_words))
         for session, rng in enumerate(rngs)
     ]
-    sessions = range(args.sessions) if args.session is None else (args.session,)
-    order = [(session, turn) for turn in range(args.turns) for session in sessions]
-    if args.schedule == "serial":
-        order.sort()
-    for session, turn in order:
+    for session, turn in turn_order(args):
         histories[session] += "\nUser: " + " ".join(rngs[session].choices(WORDS, k=args.turn_words)) + "\nAssistant:"
         yield "turn", session, turn, histories[session]
         if turn + 1 < args.turns:
             histories[session] += " Work log recorded."
-    for session in sessions:
+    for session in sessions_to_replay(args):
         yield "repeat-last", session, args.turns - 1, histories[session]
+
+
+def chat_prompts(args, replies):
+    histories = {}
+    rngs = {}
+    for session in sessions_to_replay(args):
+        rngs[session] = random.Random(session)
+        work_log = " ".join(rngs[session].choices(WORDS, k=args.prefix_words))
+        instructions = f"Summarize the work log in one short sentence. Session {session}.\nWork log:\n{work_log}"
+        histories[session] = [{"role": "system", "content": instructions}]
+    for session, turn in turn_order(args):
+        messages = histories[session]
+        entry = " ".join(rngs[session].choices(WORDS, k=args.turn_words))
+        messages.append({"role": "user", "content": f"New work log entry:\n{entry}"})
+        yield "turn", session, turn, messages.copy()
+        messages.append({"role": "assistant", "content": replies.pop((session, turn))})
+    for session in sessions_to_replay(args):
+        messages = histories[session] + [{"role": "user", "content": "What should I work on next?"}]
+        yield "resume", session, args.turns, messages
 
 
 def cache_bytes(path):
@@ -282,6 +310,7 @@ def replay(args, output, address, pid, version, cache_dir):
         "selected_session": args.session,
         "turns": args.turns,
         "schedule": args.schedule,
+        "chat": args.chat,
         "disk_cache_mib": args.disk_cache_mib,
         "unload_before_repeat": args.unload_before_repeat,
         "cache_trace": args.cache_trace,
@@ -291,8 +320,10 @@ def replay(args, output, address, pid, version, cache_dir):
         "baseline": baseline,
     })
     old_runners = None
-    for kind, session, turn, prompt in prompts(args):
-        if kind == "repeat-last" and args.unload_before_repeat and old_runners is None:
+    replies = {}
+    workload = chat_prompts(args, replies) if args.chat else prompts(args)
+    for kind, session, turn, prompt in workload:
+        if kind != "turn" and args.unload_before_repeat and old_runners is None:
             started = time.monotonic_ns()
             old_runners = unload(address, args.model, pid)
             write({
@@ -302,15 +333,22 @@ def replay(args, output, address, pid, version, cache_dir):
                 "stopped_runners": old_runners,
                 "persistent_cache_file_bytes": cache_bytes(cache_dir),
             })
-        result, timing = generate(address, {
+        if args.chat:
+            payload = {"messages": prompt, "truncate": False}
+            prompt_bytes = json.dumps(prompt, ensure_ascii=False, separators=(",", ":")).encode()
+        else:
+            payload = {"prompt": prompt, "raw": True}
+            prompt_bytes = prompt.encode()
+        result, timing, reply = generate(address, {
             "model": args.model,
-            "prompt": prompt,
-            "raw": True,
+            **payload,
             "stream": True,
             "think": False,
             "keep_alive": "15m",
             "options": {"num_ctx": args.context, "num_predict": 16, "temperature": 0, "seed": 1},
         }, args.record_text)
+        if args.chat and kind == "turn":
+            replies[session, turn] = reply
         active = request(address, "/api/ps")["models"]
         reported = next(item for item in active if item["name"] == args.model)
         counters = system_counters()
@@ -320,8 +358,8 @@ def replay(args, output, address, pid, version, cache_dir):
             "session": session,
             "turn": turn,
             **timing,
-            "prompt_bytes": len(prompt.encode()),
-            "prompt_sha256": sha256(prompt.encode()).hexdigest(),
+            "prompt_bytes": len(prompt_bytes),
+            "prompt_sha256": sha256(prompt_bytes).hexdigest(),
             "runner_pids": sorted(set(processes) - {pid}),
             "process_tree_rss_bytes": sum(processes.values()),
             "ollama_reported_model_bytes": reported["size"],

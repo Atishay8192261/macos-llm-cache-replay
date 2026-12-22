@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import replay
-from persistence import process_totals
+from persistence import cache_events_by_request, process_totals, review_pairs
 
 
 class ReplayTests(unittest.TestCase):
@@ -31,6 +31,65 @@ class ReplayTests(unittest.TestCase):
         with patch.object(replay, "http_response", response):
             with self.assertRaisesRegex(RuntimeError, "before reporting completion"):
                 replay.generate("http://127.0.0.1", {}, False)
+
+    def test_chat_continues_with_the_generated_history(self):
+        config = Namespace(sessions=2, session=None, turns=2, prefix_words=12,
+                           turn_words=6, schedule="interleaved")
+        replies = {}
+        events = []
+        for kind, session, turn, messages in replay.chat_prompts(config, replies):
+            events.append((kind, session, turn, messages))
+            if kind == "turn":
+                replies[session, turn] = f"Reply {session}/{turn}"
+        self.assertEqual([row[:3] for row in events], [
+            ("turn", 0, 0), ("turn", 1, 0), ("turn", 0, 1), ("turn", 1, 1),
+            ("resume", 0, 2), ("resume", 1, 2),
+        ])
+        self.assertEqual(events[0][3], events[4][3][:2])
+        for session, (_, _, _, messages) in enumerate(events[-2:]):
+            self.assertEqual([message["content"] for message in messages if message["role"] == "assistant"],
+                             [f"Reply {session}/0", f"Reply {session}/1"])
+            self.assertEqual(messages[-1]["role"], "user")
+            self.assertNotEqual(messages[-1], messages[-3])
+
+    def test_chat_stream_reads_content_and_ignores_thinking(self):
+        @contextmanager
+        def response(address, path, data):
+            self.assertEqual(path, "/api/chat")
+            yield BytesIO(
+                b'{"message":{"thinking":"Private"},"done":false}\n'
+                b'{"message":{"content":"Work "},"done":false}\n'
+                b'{"message":{"content":"recorded"},"done":true,"eval_count":3}\n'
+            )
+
+        with patch.object(replay, "http_response", response):
+            result, timing, reply = replay.generate("http://127.0.0.1", {"messages": []}, False)
+        self.assertEqual(result["eval_count"], 3)
+        self.assertEqual(reply, "Work recorded")
+        self.assertNotIn("output_text", timing)
+
+    def test_trace_distinguishes_the_chat_turn_and_unload(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "server.log"
+            path.write_text(
+                'msg="evicting leaf"\n[GIN] POST "/api/chat"\n'
+                '[GIN] POST "/api/generate"\n'
+                'msg="KV checkpoint drain incomplete at shutdown" error="context deadline exceeded"\n'
+                'msg="KV checkpoint restored" tokens=42\n[GIN] POST "/api/chat"\n'
+            )
+            self.assertEqual(cache_events_by_request(path), [([], 1, False), ([], 0, False), ([42], 0, True)])
+
+    def test_pair_rejects_different_assistant_histories(self):
+        stock = {
+            "run": {"chat": True, "engine_sha256": "stock", "disk_cache_mib": 1024},
+            "workload": [("turn", "same"), ("resume", "stock-history")],
+        }
+        patched = {
+            "run": {**stock["run"], "engine_sha256": "patched"},
+            "workload": [("turn", "same"), ("resume", "different-history")],
+        }
+        with self.assertRaisesRegex(ValueError, "differs in request content"):
+            review_pairs({"1-stock": stock, "1-patched": patched})
 
     def test_disk_accounting_tracks_process_identity(self):
         mib = 1024 * 1024

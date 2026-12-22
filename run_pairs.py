@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--sessions", type=int, default=3)
     parser.add_argument("--prefix-words", type=int, default=5000)
     parser.add_argument("--disk-cache-mib", type=int, default=2048)
+    parser.add_argument("--chat", action="store_true", help="continue actual chat histories")
     args = parser.parse_args()
     for engine in (args.stock, args.patched):
         if not engine.is_file():
@@ -46,6 +47,7 @@ def main():
                 "--sessions", str(args.sessions), "--turns", "2", "--prefix-words", str(args.prefix_words),
                 "--disk-cache-mib", str(args.disk_cache_mib), "--unload-before-repeat", "--cache-trace",
                 "--sampler", sampler,
+                *(["--chat"] if args.chat else []),
             ], check=True)
             paths.append(path)
             print(f"Completed {arm}", flush=True)

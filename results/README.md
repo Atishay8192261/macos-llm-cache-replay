@@ -27,3 +27,18 @@ Both pairs reached the shutdown deadline without logged pre-unload snapshot evic
 Eight of nine resumed texts matched in each matched nine-session pair. In an isolated replay of the differing session, stock and patch produced identical text when each restored the full checkpoint. Stock also produced different text when it recomputed that session. These results cover one hardware configuration, model, and edited-history workload.
 
 The JSON records timings, restored token counts, sampled resource totals, and prompt and output digests. It omits local paths, process identifiers, and raw server logs.
+
+## Continuing an actual chat
+
+Each of nine conversations uses two generated assistant replies, then sends a new follow-up after unload. Both builds received identical message histories in every pair. [Chat data](m5-chat.json)
+
+| Prefix words | Run order | Longest prefix restored, stock → patch | Unload deadline, stock / patch | Seed leaf evictions, stock / patch |
+| ---: | --- | ---: | --- | ---: |
+| 5,000 | Stock first | 8 of 9 → 9 of 9 | yes / yes | 0 / 0 |
+| 5,000 | Patch first | 9 of 9 → 9 of 9 | no / no | 0 / 0 |
+| 6,000 | Stock first | 8 of 9 → 9 of 9 | yes / yes | 2 / 0 |
+| 6,000 | Patch first | 7 of 9 → 9 of 9 | yes / yes | 0 / 0 |
+
+In the two deadline-bound pairs with zero seed evictions, affected sessions recovered 282 more tokens and unload took about 4.2 seconds in both arms. The pair that finished within the deadline restored the longest observed prefix for all nine sessions on both builds. The early evictions in the 6,000-word stock-first pair prevent isolating the shutdown policy in that pair.
+
+Across all four pairs, 35 of 36 paired follow-up replies matched exactly. The lone mismatch occurred in a session that restored 6,289 tokens on stock and 6,571 on the patch. In isolation, both builds gave the same reply with the 6,571-token restore. Stock gave a different reply with persistence disabled. Median first-text latency for later follow-ups moved in both directions across pairs.

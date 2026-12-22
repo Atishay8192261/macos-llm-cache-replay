@@ -6,7 +6,7 @@ from statistics import median
 
 
 CACHE_EVENT = re.compile(r'prefix_cache\.go:\d+.*?\bmatched=(\d+)\s+cached=(\d+)\s+left=(\d+)')
-GENERATE_DONE = re.compile(r'^\[GIN\].*\bPOST\s+"/api/generate"')
+INFERENCE_DONE = re.compile(r'^\[GIN\].*\bPOST\s+"/api/(?:generate|chat)"')
 MIB = 1024 * 1024
 
 
@@ -17,7 +17,7 @@ def cache_by_request(path):
             for line in stream:
                 if event := CACHE_EVENT.search(line):
                     lookups.append(int(event[2]))
-                if GENERATE_DONE.search(line):
+                if INFERENCE_DONE.search(line):
                     requests.append(lookups)
                     lookups = []
     return requests
