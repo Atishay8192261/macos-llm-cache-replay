@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+sample_macos
+*.jsonl
+*.server.log

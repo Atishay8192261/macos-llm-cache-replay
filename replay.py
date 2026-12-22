@@ -1,0 +1,348 @@
+import argparse
+from contextlib import contextmanager
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import platform
+import plistlib
+import random
+import re
+import shutil
+import signal
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+import threading
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import ProxyHandler, Request, build_opener
+
+
+HTTP = build_opener(ProxyHandler({}))
+WORDS = (
+    "buffer cache worker queue window disk result input output test session "
+    "batch retry delay block model index request memory read write file "
+    "handle record trace table thread client offset page query timer"
+).split()
+METRICS = (
+    "total_duration",
+    "load_duration",
+    "prompt_eval_count",
+    "prompt_eval_cached_count",
+    "prompt_eval_duration",
+    "eval_count",
+    "eval_duration",
+    "done_reason",
+)
+
+
+def arguments():
+    parser = argparse.ArgumentParser(description="Replay synthetic local AI sessions on macOS.")
+    parser.add_argument("output", type=Path, help="new JSON Lines file")
+    parser.add_argument("--models", type=Path, required=True, help="source Ollama model store to clone")
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--binary", type=Path, default=shutil.which("ollama"))
+    parser.add_argument("--sessions", type=int, default=4)
+    parser.add_argument("--session", type=int, help="replay only this zero-based session from the workload")
+    parser.add_argument("--turns", type=int, default=4)
+    parser.add_argument("--schedule", choices=("interleaved", "serial"), default="interleaved")
+    parser.add_argument("--prefix-words", type=int, default=1500)
+    parser.add_argument("--turn-words", type=int, default=250)
+    parser.add_argument("--context", type=int, default=8192)
+    parser.add_argument("--disk-cache-mib", type=int, default=1024, help="persistent cache budget, 0 disables")
+    parser.add_argument("--unload-before-repeat", action="store_true")
+    parser.add_argument("--cache-trace", action="store_true")
+    parser.add_argument("--record-text", action="store_true")
+    parser.add_argument("--sampler", type=Path, help="compiled sample_macos executable")
+    args = parser.parse_args()
+    for key in ("sessions", "turns", "prefix_words", "turn_words", "context"):
+        if getattr(args, key) < 1:
+            parser.error(f"--{key.replace('_', '-')} must be positive")
+    if platform.system() != "Darwin":
+        parser.error("this recorder uses macOS telemetry")
+    if args.disk_cache_mib != 0 and args.disk_cache_mib < 1024:
+        parser.error("Ollama requires a disk cache of at least 1024 MiB when enabled")
+    if args.session is not None and not 0 <= args.session < args.sessions:
+        parser.error("--session must select an existing session")
+    if args.binary is None:
+        parser.error("Ollama executable unavailable")
+    if not (args.models / "manifests").is_dir():
+        parser.error("--models must point to an existing model store")
+    return args
+
+
+@contextmanager
+def http_response(address, path, data=None, timeout=90):
+    body = json.dumps(data).encode() if data is not None else None
+    req = Request(address + path, data=body, headers={"Content-Type": "application/json"})
+    try:
+        with HTTP.open(req, timeout=timeout) as response:
+            yield response
+    except HTTPError as exc:
+        raise RuntimeError(f"{path}: HTTP {exc.code}: {exc.read().decode()}") from exc
+
+
+def request(address, path, data=None, timeout=90):
+    with http_response(address, path, data, timeout) as response:
+        return json.load(response)
+
+
+def generate(address, data, record_text):
+    started = time.monotonic_ns()
+    first_text = None
+    chunks = []
+    with http_response(address, "/api/generate", data) as response:
+        for line in response:
+            piece = json.loads(line)
+            if "error" in piece:
+                raise RuntimeError(piece["error"])
+            if chunk := piece.get("response"):
+                if first_text is None:
+                    first_text = time.monotonic_ns()
+                chunks.append(chunk)
+            if piece.get("done"):
+                if first_text is None or not piece.get("eval_count"):
+                    raise RuntimeError("Ollama completed without generated text")
+                reply = "".join(chunks)
+                timing = {
+                    "started_ns": started,
+                    "first_text_ms": round((first_text - started) / 1_000_000, 3),
+                    "wall_ms": round((time.monotonic_ns() - started) / 1_000_000, 3),
+                    "output_sha256": sha256(reply.encode()).hexdigest(),
+                }
+                if record_text:
+                    timing["output_text"] = reply
+                return piece, timing
+    raise RuntimeError("Ollama closed the stream before reporting completion")
+
+
+@contextmanager
+def ollama_server(args, log, models_dir, cache_dir):
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    host = f"127.0.0.1:{port}"
+    address = f"http://{host}"
+    env = {key: value for key, value in os.environ.items() if not key.startswith("OLLAMA_")}
+    env.update(
+        OLLAMA_HOST=host,
+        OLLAMA_MODELS=str(models_dir),
+        OLLAMA_NO_CLOUD="true",
+        OLLAMA_NUM_PARALLEL="1",
+        OLLAMA_MAX_LOADED_MODELS="1",
+        OLLAMA_KV_CACHE_DIR=str(cache_dir),
+        OLLAMA_KV_CACHE_DISK_SIZE=str(args.disk_cache_mib * 1024 * 1024),
+    )
+    if args.cache_trace:
+        env["OLLAMA_DEBUG"] = "2"
+    with subprocess.Popen(
+        [str(args.binary.resolve()), "serve"],
+        env=env, stdout=log, stderr=log, start_new_session=True,
+    ) as server:
+        try:
+            deadline = time.monotonic() + 20
+            while server.poll() is None and time.monotonic() < deadline:
+                try:
+                    version = request(address, "/api/version", timeout=1)
+                except (URLError, TimeoutError):
+                    time.sleep(0.1)
+                else:
+                    break
+            else:
+                raise RuntimeError("isolated Ollama server failed to start")
+            yield address, server.pid, version["version"]
+        finally:
+            try:
+                os.killpg(server.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(server.pid, signal.SIGKILL)
+                server.wait()
+
+
+def process_tree(pid):
+    rows = subprocess.check_output(["ps", "-axo", "pid=,ppid=,rss="], text=True).splitlines()
+    processes = [tuple(map(int, row.split())) for row in rows]
+    descendants = {pid}
+    previous_count = 0
+    while previous_count < len(descendants):
+        previous_count = len(descendants)
+        descendants.update(child for child, parent, _ in processes if parent in descendants)
+    return {process: 1024 * rss for process, _, rss in processes if process in descendants}
+
+
+@contextmanager
+def sample_processes(executable, pid, path):
+    if executable is None:
+        yield
+        return
+    stop = threading.Event()
+    failures = []
+    with path.open("x") as output:
+        def record():
+            while not stop.is_set():
+                try:
+                    started = time.monotonic_ns()
+                    raw = subprocess.check_output([str(executable.resolve()), str(pid)], timeout=3)
+                    sample = json.loads(raw)
+                    output.write(json.dumps({"sample_ns": started, **sample}) + "\n")
+                    output.flush()
+                except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                    failures.append(exc)
+                    return
+                stop.wait(0.25)
+
+        worker = threading.Thread(target=record, name="process-sampler")
+        worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            worker.join()
+        if failures:
+            raise RuntimeError("native process sampler failed") from failures[0]
+
+
+def system_counters():
+    vm = subprocess.check_output(["vm_stat"], text=True)
+    page_size = int(re.search(r"page size of (\d+) bytes", vm)[1])
+    swapouts = int(re.search(r"^Swapouts:\s+(\d+)", vm, re.M)[1])
+    entries = plistlib.loads(subprocess.check_output(["ioreg", "-a", "-r", "-c", "IOBlockStorageDriver"]))
+    disks = [entry["Statistics"] for entry in entries if "Statistics" in entry]
+    if not disks:
+        raise RuntimeError("macOS block storage driver counters unavailable")
+    return {
+        "system_swapout_bytes": swapouts * page_size,
+        "system_disk_read_bytes": sum(disk["Bytes (Read)"] for disk in disks),
+        "system_disk_write_bytes": sum(disk["Bytes (Write)"] for disk in disks),
+    }
+
+
+def prompts(args):
+    rngs = [random.Random(session) for session in range(args.sessions)]
+    histories = [
+        f"System: Summarize the work log in one short sentence. Session {session}.\nWork log:\n"
+        + " ".join(rng.choices(WORDS, k=args.prefix_words))
+        for session, rng in enumerate(rngs)
+    ]
+    sessions = range(args.sessions) if args.session is None else (args.session,)
+    order = [(session, turn) for turn in range(args.turns) for session in sessions]
+    if args.schedule == "serial":
+        order.sort()
+    for session, turn in order:
+        histories[session] += "\nUser: " + " ".join(rngs[session].choices(WORDS, k=args.turn_words)) + "\nAssistant:"
+        yield "turn", session, turn, histories[session]
+        if turn + 1 < args.turns:
+            histories[session] += " Work log recorded."
+    for session in sessions:
+        yield "repeat-last", session, args.turns - 1, histories[session]
+
+
+def cache_bytes(path):
+    return sum(file.stat().st_size for file in path.rglob("*.kv") if file.is_file())
+
+
+def unload(address, model, pid):
+    before = set(process_tree(pid)) - {pid}
+    if not before:
+        raise RuntimeError("expected a live model runner before unload")
+    request(address, "/api/generate", {"model": model, "keep_alive": 0})
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        if not request(address, "/api/ps")["models"] and not before.intersection(process_tree(pid)):
+            return sorted(before)
+        time.sleep(0.1)
+    raise RuntimeError("the model runner did not unload")
+
+
+def replay(args, output, address, pid, version, cache_dir):
+    def write(row):
+        output.write(json.dumps(row) + "\n")
+        output.flush()
+
+    available = request(address, "/api/tags")["models"]
+    model = next((item for item in available if item["name"] == args.model), None)
+    if model is None:
+        raise RuntimeError(f"{args.model!r} is unavailable in the selected local model store")
+    baseline = system_counters()
+    write({
+        "kind": "run",
+        "ollama_version": version,
+        "engine_sha256": args.engine_sha256,
+        "macos": platform.mac_ver()[0],
+        "hardware": subprocess.check_output(["sysctl", "-n", "hw.model"], text=True).strip(),
+        "memory_bytes": int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True)),
+        "model": args.model,
+        "model_digest": model["digest"],
+        "sessions": args.sessions if args.session is None else 1,
+        "selected_session": args.session,
+        "turns": args.turns,
+        "schedule": args.schedule,
+        "disk_cache_mib": args.disk_cache_mib,
+        "unload_before_repeat": args.unload_before_repeat,
+        "cache_trace": args.cache_trace,
+        "prefix_words": args.prefix_words,
+        "turn_words": args.turn_words,
+        "context": args.context,
+        "baseline": baseline,
+    })
+    old_runners = None
+    for kind, session, turn, prompt in prompts(args):
+        if kind == "repeat-last" and args.unload_before_repeat and old_runners is None:
+            started = time.monotonic_ns()
+            old_runners = unload(address, args.model, pid)
+            write({
+                "kind": "unload",
+                "started_ns": started,
+                "wall_ms": round((time.monotonic_ns() - started) / 1_000_000, 3),
+                "stopped_runners": old_runners,
+                "persistent_cache_file_bytes": cache_bytes(cache_dir),
+            })
+        result, timing = generate(address, {
+            "model": args.model,
+            "prompt": prompt,
+            "raw": True,
+            "stream": True,
+            "think": False,
+            "keep_alive": "15m",
+            "options": {"num_ctx": args.context, "num_predict": 16, "temperature": 0, "seed": 1},
+        }, args.record_text)
+        active = request(address, "/api/ps")["models"]
+        reported = next(item for item in active if item["name"] == args.model)
+        counters = system_counters()
+        processes = process_tree(pid)
+        write({
+            "kind": kind,
+            "session": session,
+            "turn": turn,
+            **timing,
+            "prompt_bytes": len(prompt.encode()),
+            "prompt_sha256": sha256(prompt.encode()).hexdigest(),
+            "runner_pids": sorted(set(processes) - {pid}),
+            "process_tree_rss_bytes": sum(processes.values()),
+            "ollama_reported_model_bytes": reported["size"],
+            **{key: result[key] for key in METRICS if key in result},
+            **{key: counters[key] - baseline[key] for key in counters},
+        })
+
+
+def main():
+    args = arguments()
+    with args.binary.resolve().open("rb") as engine:
+        args.engine_sha256 = file_digest(engine, "sha256").hexdigest()
+    with args.output.open("x") as output, args.output.with_suffix(".server.log").open("x") as log:
+        with TemporaryDirectory(prefix="local-inference-replay-") as directory:
+            models_dir = Path(directory) / "models"
+            cache_dir = Path(directory) / "checkpoints"
+            subprocess.run(["cp", "-cRL", args.models, models_dir], check=True)
+            with ollama_server(args, log, models_dir, cache_dir) as (address, pid, version):
+                with sample_processes(args.sampler, pid, args.output.with_suffix(".process.jsonl")):
+                    replay(args, output, address, pid, version, cache_dir)
+
+
+if __name__ == "__main__":
+    main()

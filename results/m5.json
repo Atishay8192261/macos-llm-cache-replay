@@ -1,0 +1,1602 @@
+{
+  "stock_commit": "587e5b47c83ac2a273595f3040d0cac7b8e4f475",
+  "patch_commit": "b1d33fdb5357238a3566ac3bb4f8d4f9e84c49bb",
+  "arms": [
+    {
+      "study": "persistence-study",
+      "arm": "long-1-off",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 0,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 0.0,
+        "restore_hits": 0,
+        "restored_tokens": [
+          0,
+          0,
+          0
+        ],
+        "unload_ms": 176.322,
+        "first_resume_ttft_ms": 4748.339,
+        "later_resume_ttft_ms": 3646.3559999999998,
+        "later_resume_prefill_ms": 3612.506833,
+        "peak_sampled_footprint_mib": 3171.3909606933594,
+        "process_reads_mib": 833.125,
+        "process_writes_mib": 0.015625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 4748.339,
+          "prompt_eval_duration": 3584991542,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 3613.454,
+          "prompt_eval_duration": 3581134000,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 3679.258,
+          "prompt_eval_duration": 3643879666,
+          "prompt_eval_cached_count": 15,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "long-1-on",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 413.08280849456787,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5274,
+          5274,
+          5274
+        ],
+        "unload_ms": 4233.155,
+        "first_resume_ttft_ms": 3862.855,
+        "later_resume_ttft_ms": 914.8009999999999,
+        "later_resume_prefill_ms": 199.0436045,
+        "peak_sampled_footprint_mib": 3229.6565170288086,
+        "process_reads_mib": 1464.25,
+        "process_writes_mib": 419.97265625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 3862.855,
+          "prompt_eval_duration": 216731668,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 923.562,
+          "prompt_eval_duration": 203232458,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 906.04,
+          "prompt_eval_duration": 194854751,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "long-2-off",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 0,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 1,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 0.0,
+        "restore_hits": 0,
+        "restored_tokens": [
+          0,
+          0,
+          0
+        ],
+        "unload_ms": 190.945,
+        "first_resume_ttft_ms": 4845.211,
+        "later_resume_ttft_ms": 3646.8985000000002,
+        "later_resume_prefill_ms": 3609.647896,
+        "peak_sampled_footprint_mib": 3237.5784606933594,
+        "process_reads_mib": 1067.89453125,
+        "process_writes_mib": 0.0
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 4845.211,
+          "prompt_eval_duration": 3579664374,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 3645.705,
+          "prompt_eval_duration": 3601124834,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 3648.092,
+          "prompt_eval_duration": 3618170958,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "long-2-on",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 413.08280849456787,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5274,
+          5274,
+          5274
+        ],
+        "unload_ms": 4211.975,
+        "first_resume_ttft_ms": 3756.62,
+        "later_resume_ttft_ms": 935.069,
+        "later_resume_prefill_ms": 214.5558125,
+        "peak_sampled_footprint_mib": 3236.8478775024414,
+        "process_reads_mib": 1071.87109375,
+        "process_writes_mib": 419.97265625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 3756.62,
+          "prompt_eval_duration": 205541209,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 939.524,
+          "prompt_eval_duration": 215774000,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 930.614,
+          "prompt_eval_duration": 213337625,
+          "prompt_eval_cached_count": 5274,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "short-1-off",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 0,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 1200,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 0.0,
+        "restore_hits": 0,
+        "restored_tokens": [
+          0,
+          0,
+          0
+        ],
+        "unload_ms": 195.762,
+        "first_resume_ttft_ms": 2310.291,
+        "later_resume_ttft_ms": 1035.4560000000001,
+        "later_resume_prefill_ms": 1010.808104,
+        "peak_sampled_footprint_mib": 2690.30118560791,
+        "process_reads_mib": 791.86328125,
+        "process_writes_mib": 0.0
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "8068bb605affcf63d739d276d44f46ce443f2a11190a7fc133ccca49695b9b5a",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 2310.291,
+          "prompt_eval_duration": 1039011833,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e02614c861ee866d5d212a1dece1cacbd5512bbad113191ffb944fc5232edcc5",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1040.092,
+          "prompt_eval_duration": 1016976917,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "ca4e59e5f552f041acd8c089b25085bd83b946b41927b48025da826bf686f554",
+          "output_sha256": "5d0a58c5f247f01ef178337ea935bc4bd15e65896113e5211641a6d889cda007",
+          "first_text_ms": 1030.82,
+          "prompt_eval_duration": 1004639291,
+          "prompt_eval_cached_count": 15,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "short-1-on",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 1200,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 432.6547203063965,
+        "restore_hits": 3,
+        "restored_tokens": [
+          1734,
+          1734,
+          1734
+        ],
+        "unload_ms": 4218.696,
+        "first_resume_ttft_ms": 3119.519,
+        "later_resume_ttft_ms": 382.7595,
+        "later_resume_prefill_ms": 19.167834,
+        "peak_sampled_footprint_mib": 2632.562744140625,
+        "process_reads_mib": 832.84765625,
+        "process_writes_mib": 432.71484375
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "8068bb605affcf63d739d276d44f46ce443f2a11190a7fc133ccca49695b9b5a",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 3119.519,
+          "prompt_eval_duration": 26110209,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e02614c861ee866d5d212a1dece1cacbd5512bbad113191ffb944fc5232edcc5",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 390.418,
+          "prompt_eval_duration": 20754626,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "ca4e59e5f552f041acd8c089b25085bd83b946b41927b48025da826bf686f554",
+          "output_sha256": "5d0a58c5f247f01ef178337ea935bc4bd15e65896113e5211641a6d889cda007",
+          "first_text_ms": 375.101,
+          "prompt_eval_duration": 17581042,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "short-2-off",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 0,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 1200,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 0.0,
+        "restore_hits": 0,
+        "restored_tokens": [
+          0,
+          0,
+          0
+        ],
+        "unload_ms": 204.804,
+        "first_resume_ttft_ms": 2307.92,
+        "later_resume_ttft_ms": 1042.0075000000002,
+        "later_resume_prefill_ms": 1017.475146,
+        "peak_sampled_footprint_mib": 2654.4496002197266,
+        "process_reads_mib": 791.14453125,
+        "process_writes_mib": 0.0
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "8068bb605affcf63d739d276d44f46ce443f2a11190a7fc133ccca49695b9b5a",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 2307.92,
+          "prompt_eval_duration": 1054705083,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e02614c861ee866d5d212a1dece1cacbd5512bbad113191ffb944fc5232edcc5",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1056.383,
+          "prompt_eval_duration": 1032558042,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "ca4e59e5f552f041acd8c089b25085bd83b946b41927b48025da826bf686f554",
+          "output_sha256": "5d0a58c5f247f01ef178337ea935bc4bd15e65896113e5211641a6d889cda007",
+          "first_text_ms": 1027.632,
+          "prompt_eval_duration": 1002392250,
+          "prompt_eval_cached_count": 15,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "persistence-study",
+      "arm": "short-2-on",
+      "settings": {
+        "ollama_version": "0.40.22",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 1200,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 432.6547203063965,
+        "restore_hits": 3,
+        "restored_tokens": [
+          1734,
+          1734,
+          1734
+        ],
+        "unload_ms": 4206.328,
+        "first_resume_ttft_ms": 3133.175,
+        "later_resume_ttft_ms": 384.70500000000004,
+        "later_resume_prefill_ms": 19.0866465,
+        "peak_sampled_footprint_mib": 2641.1877670288086,
+        "process_reads_mib": 830.63671875,
+        "process_writes_mib": 461.65625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "8068bb605affcf63d739d276d44f46ce443f2a11190a7fc133ccca49695b9b5a",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 3133.175,
+          "prompt_eval_duration": 29251666,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e02614c861ee866d5d212a1dece1cacbd5512bbad113191ffb944fc5232edcc5",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 396.119,
+          "prompt_eval_duration": 20502917,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "ca4e59e5f552f041acd8c089b25085bd83b946b41927b48025da826bf686f554",
+          "output_sha256": "5d0a58c5f247f01ef178337ea935bc4bd15e65896113e5211641a6d889cda007",
+          "first_text_ms": 373.291,
+          "prompt_eval_duration": 17670376,
+          "prompt_eval_cached_count": 1734,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-study",
+      "arm": "1-patched",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "7d5dc4bd4eda9907ebc4606b6b272985ceaaed6f4955f824beb767e186f26056",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 1,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 844.9309501647949,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5534,
+          5534,
+          5534
+        ],
+        "unload_ms": 1158.055,
+        "first_resume_ttft_ms": 1058.461,
+        "later_resume_ttft_ms": 126.94300000000001,
+        "later_resume_prefill_ms": 17.763146,
+        "peak_sampled_footprint_mib": 2848.1899948120117,
+        "process_reads_mib": 1311.7734375,
+        "process_writes_mib": 768.16796875
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "8d655dc505dc14eea5b3b5fd0f91947b7ae724b0141670b92c5117487994a003",
+          "first_text_ms": 1058.461,
+          "prompt_eval_duration": 22228126,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 134.199,
+          "prompt_eval_duration": 17698125,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 119.687,
+          "prompt_eval_duration": 17828167,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-study",
+      "arm": "1-stock",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "94d8b1c8ea1666200f246b6fdea709e238ff294e4335202f87d7d46e67e6a92a",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 1010.7712678909302,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5534,
+          5534,
+          5534
+        ],
+        "unload_ms": 1476.511,
+        "first_resume_ttft_ms": 1187.377,
+        "later_resume_ttft_ms": 131.2625,
+        "later_resume_prefill_ms": 18.609708,
+        "peak_sampled_footprint_mib": 2892.0338134765625,
+        "process_reads_mib": 857.41015625,
+        "process_writes_mib": 779.5546875
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 1187.377,
+          "prompt_eval_duration": 152769333,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 145.157,
+          "prompt_eval_duration": 19493541,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 117.368,
+          "prompt_eval_duration": 17725875,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-study",
+      "arm": "2-patched",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "7d5dc4bd4eda9907ebc4606b6b272985ceaaed6f4955f824beb767e186f26056",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 2,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 843.4256954193115,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5534,
+          5534,
+          5534
+        ],
+        "unload_ms": 1186.362,
+        "first_resume_ttft_ms": 1032.727,
+        "later_resume_ttft_ms": 133.4235,
+        "later_resume_prefill_ms": 17.811166,
+        "peak_sampled_footprint_mib": 2918.502540588379,
+        "process_reads_mib": 1311.53125,
+        "process_writes_mib": 766.6640625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 1032.727,
+          "prompt_eval_duration": 20384125,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 141.243,
+          "prompt_eval_duration": 17894708,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 125.604,
+          "prompt_eval_duration": 17727624,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-study",
+      "arm": "2-stock",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "94d8b1c8ea1666200f246b6fdea709e238ff294e4335202f87d7d46e67e6a92a",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 3,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 2048,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 5000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 1010.7712678909302,
+        "restore_hits": 3,
+        "restored_tokens": [
+          5534,
+          5534,
+          5534
+        ],
+        "unload_ms": 1392.116,
+        "first_resume_ttft_ms": 1043.009,
+        "later_resume_ttft_ms": 123.20849999999999,
+        "later_resume_prefill_ms": 16.94625,
+        "peak_sampled_footprint_mib": 2915.9868927001953,
+        "process_reads_mib": 1315.77734375,
+        "process_writes_mib": 941.35546875
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "5b90b8dd2103ac995e4da991e0bb70b6556883c70bd3b9a3a47a44c2a7d86c98",
+          "output_sha256": "fb7abfb887544d2c7859b26e34e3ddb0c2fb5aa42ec480c4af770cc2743ab054",
+          "first_text_ms": 1043.009,
+          "prompt_eval_duration": 21941000,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e9b0aac5d47875d12411408fd06a0bcd8ea9758d117dcf82b0f3a589774d179d",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 129.04,
+          "prompt_eval_duration": 17311916,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "7ba9e03f810b82725a1aebbb72c59a6e5c04aa396dfe6f622809e71780139f2a",
+          "output_sha256": "e11070820ca0b7572866c84a9c320e16cae3aeebed80dfff11effa26b4d2fc6f",
+          "first_text_ms": 117.377,
+          "prompt_eval_duration": 16580584,
+          "prompt_eval_cached_count": 5534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-stress",
+      "arm": "1-patched",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "7d5dc4bd4eda9907ebc4606b6b272985ceaaed6f4955f824beb767e186f26056",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 3072.092215538025,
+        "restore_hits": 9,
+        "restored_tokens": [
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534
+        ],
+        "unload_ms": 4174.461,
+        "first_resume_ttft_ms": 1208.667,
+        "later_resume_ttft_ms": 283.1935,
+        "later_resume_prefill_ms": 19.5354995,
+        "peak_sampled_footprint_mib": 3609.955711364746,
+        "process_reads_mib": 3025.171875,
+        "process_writes_mib": 2908.5078125
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1208.667,
+          "prompt_eval_duration": 23370874,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 200.228,
+          "prompt_eval_duration": 18566375,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 249.452,
+          "prompt_eval_duration": 19626250,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 282.027,
+          "prompt_eval_duration": 19444749,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 277.416,
+          "prompt_eval_duration": 19421375,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 300.627,
+          "prompt_eval_duration": 20238875,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 351.785,
+          "prompt_eval_duration": 20257458,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 284.36,
+          "prompt_eval_duration": 19947333,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "48df45f1791c1357c4cf55416062e80472313efc7b92b6e26d03c7c155dcc9be",
+          "first_text_ms": 293.266,
+          "prompt_eval_duration": 9417834,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-stress",
+      "arm": "1-stock",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "94d8b1c8ea1666200f246b6fdea709e238ff294e4335202f87d7d46e67e6a92a",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 2962.9105863571167,
+        "restore_hits": 9,
+        "restored_tokens": [
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6274,
+          6274
+        ],
+        "unload_ms": 4200.554,
+        "first_resume_ttft_ms": 1120.901,
+        "later_resume_ttft_ms": 280.938,
+        "later_resume_prefill_ms": 20.138271,
+        "peak_sampled_footprint_mib": 3603.080665588379,
+        "process_reads_mib": 2736.8359375,
+        "process_writes_mib": 2890.5703125
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1120.901,
+          "prompt_eval_duration": 23464541,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 210.214,
+          "prompt_eval_duration": 18282167,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 219.957,
+          "prompt_eval_duration": 19965166,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 256.121,
+          "prompt_eval_duration": 19807749,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 274.18,
+          "prompt_eval_duration": 20155458,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 291.015,
+          "prompt_eval_duration": 20464291,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 341.802,
+          "prompt_eval_duration": 20121084,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 472.38,
+          "prompt_eval_duration": 239030375,
+          "prompt_eval_cached_count": 6274,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 287.696,
+          "prompt_eval_duration": 115479042,
+          "prompt_eval_cached_count": 6274,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-stress",
+      "arm": "2-patched",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "7d5dc4bd4eda9907ebc4606b6b272985ceaaed6f4955f824beb767e186f26056",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 2883.7472133636475,
+        "restore_hits": 9,
+        "restored_tokens": [
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534
+        ],
+        "unload_ms": 4171.986,
+        "first_resume_ttft_ms": 1386.55,
+        "later_resume_ttft_ms": 427.9665,
+        "later_resume_prefill_ms": 20.522667,
+        "peak_sampled_footprint_mib": 3592.2213134765625,
+        "process_reads_mib": 3068.72265625,
+        "process_writes_mib": 2787.859375
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1386.55,
+          "prompt_eval_duration": 24005333,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 264.62,
+          "prompt_eval_duration": 18872583,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 256.057,
+          "prompt_eval_duration": 19759542,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 357.349,
+          "prompt_eval_duration": 20379167,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 426.43,
+          "prompt_eval_duration": 20737957,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 429.503,
+          "prompt_eval_duration": 20158833,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 469.319,
+          "prompt_eval_duration": 20666167,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 507.768,
+          "prompt_eval_duration": 22653000,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "48df45f1791c1357c4cf55416062e80472313efc7b92b6e26d03c7c155dcc9be",
+          "first_text_ms": 498.908,
+          "prompt_eval_duration": 28278292,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-stress",
+      "arm": "2-stock",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "94d8b1c8ea1666200f246b6fdea709e238ff294e4335202f87d7d46e67e6a92a",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 24,
+      "unload_hit_deadline": false,
+      "metrics": {
+        "cache_mib": 1160.8113021850586,
+        "restore_hits": 6,
+        "restored_tokens": [
+          0,
+          0,
+          0,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534
+        ],
+        "unload_ms": 1723.071,
+        "first_resume_ttft_ms": 2782.704,
+        "later_resume_ttft_ms": 216.934,
+        "later_resume_prefill_ms": 18.2278545,
+        "peak_sampled_footprint_mib": 3269.6745071411133,
+        "process_reads_mib": 2971.421875,
+        "process_writes_mib": 969.99609375
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 2782.704,
+          "prompt_eval_duration": 1636304542,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1620.61,
+          "prompt_eval_duration": 1590964042,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1636.059,
+          "prompt_eval_duration": 1603904666,
+          "prompt_eval_cached_count": 0,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 217.147,
+          "prompt_eval_duration": 18669625,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 209.074,
+          "prompt_eval_duration": 17925874,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 207.263,
+          "prompt_eval_duration": 17778208,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 204.098,
+          "prompt_eval_duration": 18066750,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 216.721,
+          "prompt_eval_duration": 17978834,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 299.679,
+          "prompt_eval_duration": 18388959,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-recheck",
+      "arm": "3-patched",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "7d5dc4bd4eda9907ebc4606b6b272985ceaaed6f4955f824beb767e186f26056",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "selected_session": null,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 2977.1670322418213,
+        "restore_hits": 9,
+        "restored_tokens": [
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534
+        ],
+        "unload_ms": 4262.526,
+        "first_resume_ttft_ms": 1226.679,
+        "later_resume_ttft_ms": 303.94100000000003,
+        "later_resume_prefill_ms": 20.071291,
+        "peak_sampled_footprint_mib": 3606.346290588379,
+        "process_reads_mib": 2783.23828125,
+        "process_writes_mib": 2995.28515625
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1226.679,
+          "prompt_eval_duration": 24194084,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 261.835,
+          "prompt_eval_duration": 21342291,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 267.12,
+          "prompt_eval_duration": 20018958,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 271.418,
+          "prompt_eval_duration": 20123624,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 342.778,
+          "prompt_eval_duration": 19941000,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 318.082,
+          "prompt_eval_duration": 20007375,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 302.695,
+          "prompt_eval_duration": 20241208,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 308.205,
+          "prompt_eval_duration": 20341000,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "48df45f1791c1357c4cf55416062e80472313efc7b92b6e26d03c7c155dcc9be",
+          "first_text_ms": 305.187,
+          "prompt_eval_duration": 18214374,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        }
+      ]
+    },
+    {
+      "study": "recency-recheck",
+      "arm": "3-stock",
+      "settings": {
+        "ollama_version": "0.0.0",
+        "engine_sha256": "94d8b1c8ea1666200f246b6fdea709e238ff294e4335202f87d7d46e67e6a92a",
+        "macos": "26.6.2",
+        "hardware": "Mac17,2",
+        "memory_bytes": 25769803776,
+        "model": "qwen3.5:0.8b-mlx",
+        "model_digest": "12f40a7f8473c4899858c9ba4a8c1b5e675e1615294a9e2f1216220d8dfde057",
+        "sessions": 9,
+        "selected_session": null,
+        "turns": 2,
+        "schedule": "interleaved",
+        "disk_cache_mib": 6144,
+        "unload_before_repeat": true,
+        "cache_trace": true,
+        "prefix_words": 6000,
+        "turn_words": 250,
+        "context": 8192
+      },
+      "pre_unload_evictions": 0,
+      "unload_hit_deadline": true,
+      "metrics": {
+        "cache_mib": 3060.8395957946777,
+        "restore_hits": 9,
+        "restored_tokens": [
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6534,
+          6274,
+          6274
+        ],
+        "unload_ms": 4186.289,
+        "first_resume_ttft_ms": 1226.853,
+        "later_resume_ttft_ms": 281.6965,
+        "later_resume_prefill_ms": 20.37,
+        "peak_sampled_footprint_mib": 3563.9244384765625,
+        "process_reads_mib": 2579.86328125,
+        "process_writes_mib": 2987.64453125
+      },
+      "resume_requests": [
+        {
+          "session": 0,
+          "prompt_sha256": "1119212027f611773a98245fb3e1b8939295008568321dbd38180f0527bb1c2e",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 1226.853,
+          "prompt_eval_duration": 24211750,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 1,
+          "prompt_sha256": "e2104ad397c6e4c5e68d85462e4537ecbfc50da467cad9f49b2198ace22b98b8",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 200.905,
+          "prompt_eval_duration": 20829667,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 2,
+          "prompt_sha256": "1c1369e67d533f0ecc90c32640cd4814165ad897fe3b0d8387c9dab1c5b3823c",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 242.448,
+          "prompt_eval_duration": 19831166,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 3,
+          "prompt_sha256": "277ece5f662a82fda34a580fc7915fb3a663308b6f14fb6034187de62d9af9e3",
+          "output_sha256": "e5dbcc48025e81c32c6ca2c20b3e264b7a1f06e300d5a6309bbb1603cc6b08cf",
+          "first_text_ms": 240.716,
+          "prompt_eval_duration": 19882958,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 4,
+          "prompt_sha256": "ac0849237b76b6eacf5402c7c780d88dbfb7810523e536bf5fb8f16cdde4bd63",
+          "output_sha256": "15201995cd445eda334a72f101507c2abcd145bba6667a8d56af7311f54f8428",
+          "first_text_ms": 288.843,
+          "prompt_eval_duration": 20647875,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 5,
+          "prompt_sha256": "9feb6b01e33c3be1a2f953bcafea28bb3a156d8b720d6e12633b9f02a36afb1c",
+          "output_sha256": "4fbb412e32ca61ace2fa7b773127f32de90bf6dca9973fa912cf9e8885939325",
+          "first_text_ms": 337.083,
+          "prompt_eval_duration": 20092125,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 6,
+          "prompt_sha256": "b02f8ac6495d80e613c56e83f76f6bfc88f0fb7de7c176df3fc7688f44f698e0",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 299.95,
+          "prompt_eval_duration": 19778834,
+          "prompt_eval_cached_count": 6534,
+          "eval_count": 16
+        },
+        {
+          "session": 7,
+          "prompt_sha256": "59441739ff259cf2d9bd71b3e0d45b1cc82a3b9e740959983510cc7a5c997f7d",
+          "output_sha256": "fba7ebef310f52a6bd784f511aa387ec454d117e9e946448e2ecf2bea9df3347",
+          "first_text_ms": 350.671,
+          "prompt_eval_duration": 114302959,
+          "prompt_eval_cached_count": 6274,
+          "eval_count": 16
+        },
+        {
+          "session": 8,
+          "prompt_sha256": "6b62c1d0a6bfc69d4290055d5bd9808c424c2c4eb572fe1017ff527b40cd1804",
+          "output_sha256": "1b4da4110b9106d8b3b74f37b68761534319916c3cbcb860fd8a96d2319f4f8d",
+          "first_text_ms": 274.55,
+          "prompt_eval_duration": 123103167,
+          "prompt_eval_cached_count": 6274,
+          "eval_count": 16
+        }
+      ]
+    }
+  ]
+}
