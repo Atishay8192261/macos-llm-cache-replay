@@ -51,6 +51,7 @@ def arguments():
     parser.add_argument("--turn-words", type=int, default=250)
     parser.add_argument("--context", type=int, default=8192)
     parser.add_argument("--chat", action="store_true", help="replay actual assistant replies through /api/chat")
+    parser.add_argument("--resume-after-turn", type=int, help="keep this many chat turns when resuming")
     parser.add_argument("--disk-cache-mib", type=int, default=1024, help="persistent cache budget, 0 disables")
     transition = parser.add_mutually_exclusive_group()
     transition.add_argument("--unload-before-repeat", action="store_true")
@@ -70,6 +71,8 @@ def arguments():
         parser.error("--session must select an existing session")
     if args.switch_model == args.model:
         parser.error("--switch-model must select another model")
+    if args.resume_after_turn is not None and (not args.chat or not 1 <= args.resume_after_turn <= args.turns):
+        parser.error("--resume-after-turn needs --chat and a value from 1 to --turns")
     if args.binary is None:
         parser.error("Ollama executable unavailable")
     if not (args.models / "manifests").is_dir():
@@ -269,9 +272,11 @@ def chat_prompts(args, replies):
         messages.append({"role": "user", "content": f"New work log entry:\n{entry}"})
         yield "turn", session, turn, messages.copy()
         messages.append({"role": "assistant", "content": replies.pop((session, turn))})
+    resume_after = args.turns if args.resume_after_turn is None else args.resume_after_turn
+    history_end = 1 + 2 * resume_after
     for session in sessions_to_replay(args):
-        messages = histories[session] + [{"role": "user", "content": "What should I work on next?"}]
-        yield "resume", session, args.turns, messages
+        messages = histories[session][:history_end] + [{"role": "user", "content": "What should I work on next?"}]
+        yield "resume", session, resume_after, messages
 
 
 def cache_bytes(path):
@@ -328,6 +333,7 @@ def replay(args, output, address, pid, version, cache_dir):
         "sessions": args.sessions if args.session is None else 1,
         "selected_session": args.session,
         "turns": args.turns,
+        "resume_after_turn": args.resume_after_turn,
         "schedule": args.schedule,
         "chat": args.chat,
         "disk_cache_mib": args.disk_cache_mib,

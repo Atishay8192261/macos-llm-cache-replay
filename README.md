@@ -20,6 +20,8 @@ The runner clones the input model store, starts its own loopback Ollama server w
 
 Add `--chat` to send a new follow-up using the assistant replies from earlier turns. Use `--unload-before-repeat` to unload the model before that follow-up, or `--switch-model llama3.2:3b` to preload another local model. The paired runner checks that both builds receive identical message histories and use the same alternate model.
 
+Add `--resume-after-turn 1` in chat mode to follow up from the first turn after seeding a longer history. Run `python3 checkpoint_io.py run.jsonl` on a traced replay to see checkpoint file sizes before and during unload and at follow-up. It uses the replay's matching server log.
+
 ## Interpret the output
 
 - **Warm** covers turns after the first turn of each session. The report excludes the final repeats or chat follow-ups from warm medians.

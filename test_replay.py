@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import replay
+from checkpoint_io import checkpoint_traffic
 from persistence import cache_events_by_request, process_totals, review_pairs
 
 
@@ -34,7 +35,7 @@ class ReplayTests(unittest.TestCase):
 
     def test_chat_continues_with_the_generated_history(self):
         config = Namespace(sessions=2, session=None, turns=2, prefix_words=12,
-                           turn_words=6, schedule="interleaved")
+                           turn_words=6, schedule="interleaved", resume_after_turn=None)
         replies = {}
         events = []
         for kind, session, turn, messages in replay.chat_prompts(config, replies):
@@ -51,6 +52,17 @@ class ReplayTests(unittest.TestCase):
                              [f"Reply {session}/0", f"Reply {session}/1"])
             self.assertEqual(messages[-1]["role"], "user")
             self.assertNotEqual(messages[-1], messages[-3])
+
+    def test_chat_can_resume_an_earlier_turn(self):
+        config = Namespace(sessions=1, session=None, turns=2, prefix_words=12,
+                           turn_words=6, schedule="interleaved", resume_after_turn=1)
+        replies = {(0, 0): "first reply", (0, 1): "discarded reply"}
+        first, second, resume = replay.chat_prompts(config, replies)
+        self.assertEqual(first[:3], ("turn", 0, 0))
+        self.assertEqual(second[:3], ("turn", 0, 1))
+        self.assertEqual(resume[:3], ("resume", 0, 1))
+        self.assertEqual(resume[3][:-1], second[3][:-1])
+        self.assertEqual(resume[3][-1]["role"], "user")
 
     def test_chat_stream_reads_content_and_ignores_thinking(self):
         @contextmanager
@@ -78,6 +90,27 @@ class ReplayTests(unittest.TestCase):
                 'msg="KV checkpoint restored" tokens=42\n[GIN] POST "/api/chat"\n'
             )
             self.assertEqual(cache_events_by_request(path), [([], 1, False), ([], 0, False), ([42], 0, True)])
+
+    def test_checkpoint_traffic_uses_the_runner_shutdown_boundary(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "server.log"
+            path.write_text(
+                'msg="KV checkpoint saved" tokens=21 bytes=100\n'
+                '[GIN] POST "/api/chat"\n[GIN] POST "/api/generate"\n'
+                'msg="stopping mlx runner subprocess" pid=200\n'
+                'msg="KV checkpoint saved" tokens=42 bytes=200\n'
+                'msg="KV checkpoint abandoned" tokens=43 bytes=70\n'
+                'msg="MLX runner stopped"\n'
+                'msg="KV checkpoint restored" tokens=42 bytes=200\n'
+                '[GIN] POST "/api/chat"\n'
+                'msg="KV checkpoint saved" tokens=50 bytes=300\n'
+            )
+            self.assertEqual(checkpoint_traffic(path, {200}, 2, 3), {
+                "saved_before": {"files": 1, "bytes": 100},
+                "saved_during": {"files": 1, "bytes": 200},
+                "abandoned_during": {"files": 1, "bytes": 70},
+                "restored": {"files": 1, "bytes": 200},
+            })
 
     def test_pair_rejects_different_assistant_histories(self):
         stock = {

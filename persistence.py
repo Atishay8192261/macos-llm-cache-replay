@@ -46,7 +46,7 @@ def process_totals(path):
     return peak / MIB, sum(value[0] for value in io.values()) / MIB, sum(value[1] for value in io.values()) / MIB
 
 
-def measure(path):
+def unload_workload(path):
     rows = records(path)
     if not rows or rows[0].get("kind") != "run":
         raise ValueError(f"{path.name} is not a replay request trace")
@@ -69,6 +69,12 @@ def measure(path):
         alternate = set(switch.get("alternate_runners", []))
         if not alternate or alternate.intersection(resumes[0]["runner_pids"]):
             raise ValueError(f"{path.name} did not complete a round trip through the alternate model")
+    return run, events, index
+
+
+def measure(path):
+    run, events, index = unload_workload(path)
+    switch, resumes = events[index], events[index + 1:]
     cache_events = cache_events_by_request(path.with_suffix(".server.log"))
     if len(cache_events) != len(events):
         raise ValueError(f"{path.name} has an unaligned cache trace")

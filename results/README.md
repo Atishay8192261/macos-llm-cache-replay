@@ -58,3 +58,16 @@ In two separate three-chat pairs on stock, a 2 GiB cache took **1.52–1.72 s** 
 | Three | 2.06–2.32 s shorter |
 
 The table adds the initial switch to Llama and the first-text waits for successive Qwen follow-ups. It measures time spent waiting for those steps on this host, excluding time spent using Llama and generating the rest of each reply.
+
+## Returning to an earlier turn
+
+The three-chat runs with a 2 GiB cache saved 12 checkpoint files totaling 1,152.6 MiB during the switch away from Qwen. The follow-up determines which files are useful. [Checkpoint file sizes and paired request digests](m5-checkpoint-io.json)
+
+| Follow-up history | Tokens restored per chat | Files restored | File sizes restored |
+| --- | ---: | ---: | ---: |
+| Both original turns | 6,571 | 3 | 292.3 MiB |
+| First turn only | 6,289 | 3 | 281.8 MiB |
+
+The seed prompts and replies were identical across the latest-turn and earlier-turn workloads. The earlier-turn pair used the same builds and cache settings as a latest-turn pair. With persistence disabled, the earlier-turn arm restored zero tokens. All three paired earlier-turn replies matched exactly.
+
+Ollama writes checkpoints for different positions in the history. Returning to the first turn used an older checkpoint even though a longer one was available. The measured file sizes come from the checkpoint log. Actual SSD traffic may differ because macOS can cache file contents.

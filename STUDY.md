@@ -32,4 +32,6 @@ Add `--switch-model llama3.2:3b` to test model switching. Store both models loca
 
 To measure the cost of persistence during a switch, use `replay.py` with the same Ollama binary in every arm. Set `--sessions 3 --turns 2 --prefix-words 6000 --chat --cache-trace --switch-model llama3.2:3b` and supply the compiled sampler with `--sampler`. Use cache budgets of 0, 2,048, 2,048, and 0 MiB in that order, with results named `1-off`, `1-on`, `2-on`, and `2-off`. Pass the resulting JSONL paths to `persistence.py` for workload and restore checks.
 
+To measure a follow-up that branches from the earlier turn, keep the same setup and add `--resume-after-turn 1` in both arms. Compare the two seed prompts and responses with the full-history runs. `checkpoint_io.py` shows which phases logged completed, abandoned, and restored checkpoint files. Its totals use file sizes and describe the workload at the checkpoint layer. Use the native sampler for per-process I/O counters.
+
 Native MLX libraries must be available next to each Ollama executable. The runner builds the macOS sampler with the SDK and stores request records, process samples, and runner logs per arm.
