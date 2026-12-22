@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--prefix-words", type=int, default=5000)
     parser.add_argument("--disk-cache-mib", type=int, default=2048)
     parser.add_argument("--chat", action="store_true", help="continue actual chat histories")
+    parser.add_argument("--switch-model", help="preload a second local model instead of requesting an unload")
     args = parser.parse_args()
     for engine in (args.stock, args.patched):
         if not engine.is_file():
@@ -45,8 +46,9 @@ def main():
                 sys.executable, HERE / "replay.py", path,
                 "--binary", engine, "--models", args.models, "--model", args.model,
                 "--sessions", str(args.sessions), "--turns", "2", "--prefix-words", str(args.prefix_words),
-                "--disk-cache-mib", str(args.disk_cache_mib), "--unload-before-repeat", "--cache-trace",
+                "--disk-cache-mib", str(args.disk_cache_mib), "--cache-trace",
                 "--sampler", sampler,
+                *(["--switch-model", args.switch_model] if args.switch_model else ["--unload-before-repeat"]),
                 *(["--chat"] if args.chat else []),
             ], check=True)
             paths.append(path)

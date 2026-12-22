@@ -42,3 +42,19 @@ Each of nine conversations uses two generated assistant replies, then sends a ne
 In the two deadline-bound pairs with zero seed evictions, affected sessions recovered 282 more tokens and unload took about 4.2 seconds in both arms. The pair that finished within the deadline restored the longest observed prefix for all nine sessions on both builds. The early evictions in the 6,000-word stock-first pair prevent isolating the shutdown policy in that pair.
 
 Across all four pairs, 35 of 36 paired follow-up replies matched exactly. The lone mismatch occurred in a session that restored 6,289 tokens on stock and 6,571 on the patch. In isolation, both builds gave the same reply with the 6,571-token restore. Stock gave a different reply with persistence disabled. Median first-text latency for later follow-ups moved in both directions across pairs.
+
+## Switching to another model and back
+
+After seeding Qwen chats, the benchmark preloads Llama 3.2 3B, then returns to Qwen with the next chat request. The server allows one loaded model, and each run verifies that both outgoing runners exited. Both Ollama builds use the same native Llama runner. [Switch data](m5-switch.json)
+
+In two nine-chat comparisons, stock and patch each restored 6,571 tokens in every chat. All four arms finished their checkpoint drain within the deadline, and all 18 paired replies matched. Leaf evictions during seeding ranged from 6 to 14 per arm. These runs measured the model switch in a workload where both builds had time to save the latest prefixes.
+
+In two separate three-chat pairs on stock, a 2 GiB cache took **1.52–1.72 s** longer to switch to Llama than a disabled cache. The first Qwen follow-up arrived in **1.28–1.29 s**, down from **2.35–2.36 s** with persistence disabled. All six paired replies matched.
+
+| Chats revisited | With disk persistence |
+| ---: | ---: |
+| One | 0.46–0.64 s longer |
+| Two | 0.72–0.89 s shorter |
+| Three | 2.06–2.32 s shorter |
+
+The table adds the initial switch to Llama and the first-text waits for successive Qwen follow-ups. It measures time spent waiting for those steps on this host, excluding time spent using Llama and generating the rest of each reply.

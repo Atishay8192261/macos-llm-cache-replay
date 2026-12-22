@@ -91,6 +91,43 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs in request content"):
             review_pairs({"1-stock": stock, "1-patched": patched})
 
+    def test_model_switch_preloads_another_runner(self):
+        args = Namespace(model="primary", switch_model="alternate", context=8192)
+        snapshots = [{100: 5, 200: 20}, {100: 5, 300: 30}]
+        with (
+            patch.object(replay, "process_tree", side_effect=snapshots),
+            patch.object(replay, "request", side_effect=[{}, {"models": [{"name": "alternate"}]}]) as request,
+        ):
+            self.assertEqual(replay.transition_runner("http://127.0.0.1", args, 100), ([200], [300]))
+        self.assertEqual(request.call_args_list[0].args, (
+            "http://127.0.0.1", "/api/generate",
+            {"model": "alternate", "keep_alive": "15m", "stream": False, "options": {"num_ctx": 8192}},
+        ))
+
+    def test_explicit_unload_still_leaves_no_model_active(self):
+        args = Namespace(model="primary", switch_model=None)
+        with (
+            patch.object(replay, "process_tree", side_effect=[{100: 5, 200: 20}, {100: 5}]),
+            patch.object(replay, "request", side_effect=[{}, {"models": []}]) as request,
+        ):
+            self.assertEqual(replay.transition_runner("http://127.0.0.1", args, 100), ([200], []))
+        self.assertEqual(request.call_args_list[0].args, (
+            "http://127.0.0.1", "/api/generate", {"model": "primary", "keep_alive": 0},
+        ))
+
+    def test_pair_rejects_different_alternate_models(self):
+        stock = {
+            "run": {"engine_sha256": "stock", "disk_cache_mib": 1024,
+                    "switch_model": "alternate", "switch_model_digest": "old-model"},
+            "workload": [("turn", "identical")],
+        }
+        patched = {
+            "run": {**stock["run"], "engine_sha256": "patched", "switch_model_digest": "new-model"},
+            "workload": stock["workload"],
+        }
+        with self.assertRaisesRegex(ValueError, "different model transitions"):
+            review_pairs({"1-stock": stock, "1-patched": patched})
+
     def test_disk_accounting_tracks_process_identity(self):
         mib = 1024 * 1024
 

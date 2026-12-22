@@ -18,7 +18,7 @@ python3 summarize.py serial.jsonl interleaved.jsonl
 
 The runner clones the input model store, starts its own loopback Ollama server with an empty checkpoint directory, and cleans up its temporary store after each run. It writes a JSON record for every request and keeps the server log beside the results. Ollama reports prompt and generation timings in nanoseconds. [Ollama Generate API](https://docs.ollama.com/api/generate)
 
-Add `--chat` to send a new follow-up using the assistant replies from earlier turns. Add `--unload-before-repeat` to unload the model before that follow-up. The paired runner checks that both builds receive identical message histories before comparing their resumed outputs.
+Add `--chat` to send a new follow-up using the assistant replies from earlier turns. Use `--unload-before-repeat` to unload the model before that follow-up, or `--switch-model llama3.2:3b` to preload another local model. The paired runner checks that both builds receive identical message histories and use the same alternate model.
 
 ## Interpret the output
 

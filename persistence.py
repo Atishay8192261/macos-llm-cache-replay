@@ -47,7 +47,10 @@ def process_totals(path):
 
 
 def measure(path):
-    run, *events = records(path)
+    rows = records(path)
+    if not rows or rows[0].get("kind") != "run":
+        raise ValueError(f"{path.name} is not a replay request trace")
+    run, *events = rows
     unload = [index for index, row in enumerate(events) if row["kind"] == "unload"]
     if (
         len(unload) != 1
@@ -62,6 +65,10 @@ def measure(path):
         raise ValueError(f"{path.name} has incomplete resume requests")
     if set(switch["stopped_runners"]).intersection(resumes[0]["runner_pids"]):
         raise ValueError(f"{path.name} reused the same runner after the unload")
+    if run.get("switch_model"):
+        alternate = set(switch.get("alternate_runners", []))
+        if not alternate or alternate.intersection(resumes[0]["runner_pids"]):
+            raise ValueError(f"{path.name} did not complete a round trip through the alternate model")
     cache_events = cache_events_by_request(path.with_suffix(".server.log"))
     if len(cache_events) != len(events):
         raise ValueError(f"{path.name} has an unaligned cache trace")
@@ -114,6 +121,9 @@ def review_pairs(results):
             continue
         if old["run"].get("chat", False) != new["run"].get("chat", False):
             raise ValueError(f"{label} compares different request APIs")
+        switch_config = ("switch_model", "switch_model_digest")
+        if any(old["run"].get(key) != new["run"].get(key) for key in switch_config):
+            raise ValueError(f"{label} compares different model transitions")
         if old["workload"] != new["workload"] or any(old["run"][key] != new["run"][key] for key in model_config):
             raise ValueError(f"{label} differs in request content or run configuration")
         same = sum(a == b for a, b in zip(old["resume_outputs"], new["resume_outputs"]))
@@ -127,7 +137,7 @@ def main():
     if len({path.stem for path in args.runs}) != len(args.runs):
         parser.error("run filenames must be unique")
     results = {path.stem: measure(path) for path in args.runs}
-    print("| Arm | Restored tokens by session | Pre-unload evictions | Drain timed out | Saved MiB | Unload ms | First resume ms | Later resume median ms | Later prefill ms | Peak footprint MiB | Process reads MiB | Process writes MiB |")
+    print("| Arm | Restored tokens by session | Pre-unload evictions | Drain timed out | Saved MiB | Transition ms | First resume ms | Later resume median ms | Later prefill ms | Peak footprint MiB | Process reads MiB | Process writes MiB |")
     print("| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for label, result in results.items():
         restored = ", ".join(str(count) for count in result["restored_tokens"])

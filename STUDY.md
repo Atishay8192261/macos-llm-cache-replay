@@ -11,7 +11,7 @@ CacheGen compares fetching saved state with recomputing the context. The local v
 ## Protocol
 
 - Run pairs in ABBA order on one host with the same model digest, deterministic generation, one active request, and an 8,192-token context. In the edited-history workload, the second turn uses a fixed synthetic assistant response and branches from the actual first reply. In chat mode, each turn uses the actual assistant replies and the resume adds a new user message. Matched builds must send the same message histories, verified by request digests. [Ollama chat API](https://docs.ollama.com/api/chat)
-- Give each run a fresh model process and empty, private checkpoint directory. Force a normal unload between the seed and resume requests, confirm the old runner exited, and verify disk restore events rather than inferring them from latency. For the persistence control, compare 0 MiB with 2,048 MiB. For a code comparison, use 2,048 MiB in both arms. [Ollama cache controls](https://docs.ollama.com/faq#how-do-i-control-the-mlx-conversation-cache)
+- Give each run a fresh model process and empty, private checkpoint directory. Between the seed and resume requests, either request an unload or preload another model under a one-model limit. Confirm the old runner exited and verify disk restore events directly. Use a matching cache budget for stock and patched builds. [Ollama cache controls](https://docs.ollama.com/faq#how-do-i-control-the-mlx-conversation-cache)
 - Record streamed first-text latency, prefill time, restored tokens, and output digests. Sample per-process physical footprint and disk I/O about four times per second. Keep system swapouts separate. The process I/O numbers describe what the OS attributes to observed processes and can miss writes made between the final sample and exit. [Apple process footprint guidance](https://developer.apple.com/videos/play/wwdc2022/10106/)
 - Compare exact prompts and outputs, check for leaf evictions during the seed turns, and verify whether the checkpoint drain reached its deadline in the server trace. The single-host runs measure this workload and model. They do not establish effects for all models, workload schedules, SSDs, or cache budgets.
 
@@ -27,5 +27,9 @@ python3 run_pairs.py /path/to/new-results \
 ```
 
 For the chat comparison, use a new results directory and add `--chat`. Repeat with `--prefix-words 5000` for the shorter chat run. The first two requests build the history. After unloading the model, the third request continues that conversation. If earlier replies produce different histories, the pair check fails.
+
+Add `--switch-model llama3.2:3b` to test model switching. Store both models locally. The runner preloads Llama and leaves it active until the first follow-up brings Qwen back. The recorded transition time includes loading Llama, and the first follow-up includes switching back. Use the same native `llama-server` alongside both Ollama builds when the alternate model is GGUF. [Ollama preload API](https://docs.ollama.com/faq#how-can-i-preload-a-model-into-ollama-to-get-faster-response-times)
+
+To measure the cost of persistence during a switch, use `replay.py` with the same Ollama binary in every arm. Set `--sessions 3 --turns 2 --prefix-words 6000 --chat --cache-trace --switch-model llama3.2:3b` and supply the compiled sampler with `--sampler`. Use cache budgets of 0, 2,048, 2,048, and 0 MiB in that order, with results named `1-off`, `1-on`, `2-on`, and `2-off`. Pass the resulting JSONL paths to `persistence.py` for workload and restore checks.
 
 Native MLX libraries must be available next to each Ollama executable. The runner builds the macOS sampler with the SDK and stores request records, process samples, and runner logs per arm.

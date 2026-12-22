@@ -52,7 +52,9 @@ def arguments():
     parser.add_argument("--context", type=int, default=8192)
     parser.add_argument("--chat", action="store_true", help="replay actual assistant replies through /api/chat")
     parser.add_argument("--disk-cache-mib", type=int, default=1024, help="persistent cache budget, 0 disables")
-    parser.add_argument("--unload-before-repeat", action="store_true")
+    transition = parser.add_mutually_exclusive_group()
+    transition.add_argument("--unload-before-repeat", action="store_true")
+    transition.add_argument("--switch-model", help="preload a second local model before resuming")
     parser.add_argument("--cache-trace", action="store_true")
     parser.add_argument("--record-text", action="store_true")
     parser.add_argument("--sampler", type=Path, help="compiled sample_macos executable")
@@ -66,6 +68,8 @@ def arguments():
         parser.error("Ollama requires a disk cache of at least 1024 MiB when enabled")
     if args.session is not None and not 0 <= args.session < args.sessions:
         parser.error("--session must select an existing session")
+    if args.switch_model == args.model:
+        parser.error("--switch-model must select another model")
     if args.binary is None:
         parser.error("Ollama executable unavailable")
     if not (args.models / "manifests").is_dir():
@@ -274,17 +278,29 @@ def cache_bytes(path):
     return sum(file.stat().st_size for file in path.rglob("*.kv") if file.is_file())
 
 
-def unload(address, model, pid):
+def transition_runner(address, args, pid):
     before = set(process_tree(pid)) - {pid}
     if not before:
-        raise RuntimeError("expected a live model runner before unload")
-    request(address, "/api/generate", {"model": model, "keep_alive": 0})
+        raise RuntimeError("expected a live model runner before the transition")
+    payload = {"model": args.model, "keep_alive": 0}
+    expected = set()
+    if args.switch_model:
+        payload = {
+            "model": args.switch_model,
+            "keep_alive": "15m",
+            "stream": False,
+            "options": {"num_ctx": args.context},
+        }
+        expected = {args.switch_model}
+    request(address, "/api/generate", payload)
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
-        if not request(address, "/api/ps")["models"] and not before.intersection(process_tree(pid)):
-            return sorted(before)
+        active = {model["name"] for model in request(address, "/api/ps")["models"]}
+        current = set(process_tree(pid)) - {pid}
+        if active == expected and not before.intersection(current) and (not expected or current):
+            return sorted(before), sorted(current) if expected else []
         time.sleep(0.1)
-    raise RuntimeError("the model runner did not unload")
+    raise RuntimeError("the model transition did not replace the original runner")
 
 
 def replay(args, output, address, pid, version, cache_dir):
@@ -292,10 +308,13 @@ def replay(args, output, address, pid, version, cache_dir):
         output.write(json.dumps(row) + "\n")
         output.flush()
 
-    available = request(address, "/api/tags")["models"]
-    model = next((item for item in available if item["name"] == args.model), None)
-    if model is None:
+    available = {item["name"]: item["digest"] for item in request(address, "/api/tags")["models"]}
+    if args.model not in available:
         raise RuntimeError(f"{args.model!r} is unavailable in the selected local model store")
+    if args.switch_model and args.switch_model not in available:
+        raise RuntimeError(f"{args.switch_model!r} is unavailable in the selected local model store")
+    if args.switch_model and available[args.switch_model] == available[args.model]:
+        raise RuntimeError("the alternate model has the same digest as the primary model")
     baseline = system_counters()
     write({
         "kind": "run",
@@ -305,7 +324,7 @@ def replay(args, output, address, pid, version, cache_dir):
         "hardware": subprocess.check_output(["sysctl", "-n", "hw.model"], text=True).strip(),
         "memory_bytes": int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True)),
         "model": args.model,
-        "model_digest": model["digest"],
+        "model_digest": available[args.model],
         "sessions": args.sessions if args.session is None else 1,
         "selected_session": args.session,
         "turns": args.turns,
@@ -313,6 +332,8 @@ def replay(args, output, address, pid, version, cache_dir):
         "chat": args.chat,
         "disk_cache_mib": args.disk_cache_mib,
         "unload_before_repeat": args.unload_before_repeat,
+        "switch_model": args.switch_model,
+        "switch_model_digest": available.get(args.switch_model),
         "cache_trace": args.cache_trace,
         "prefix_words": args.prefix_words,
         "turn_words": args.turn_words,
@@ -320,17 +341,19 @@ def replay(args, output, address, pid, version, cache_dir):
         "baseline": baseline,
     })
     old_runners = None
+    alternate_runners = []
     replies = {}
     workload = chat_prompts(args, replies) if args.chat else prompts(args)
     for kind, session, turn, prompt in workload:
-        if kind != "turn" and args.unload_before_repeat and old_runners is None:
+        if kind != "turn" and (args.unload_before_repeat or args.switch_model) and old_runners is None:
             started = time.monotonic_ns()
-            old_runners = unload(address, args.model, pid)
+            old_runners, alternate_runners = transition_runner(address, args, pid)
             write({
                 "kind": "unload",
                 "started_ns": started,
                 "wall_ms": round((time.monotonic_ns() - started) / 1_000_000, 3),
                 "stopped_runners": old_runners,
+                "alternate_runners": alternate_runners,
                 "persistent_cache_file_bytes": cache_bytes(cache_dir),
             })
         if args.chat:
@@ -353,6 +376,10 @@ def replay(args, output, address, pid, version, cache_dir):
         reported = next(item for item in active if item["name"] == args.model)
         counters = system_counters()
         processes = process_tree(pid)
+        if kind != "turn" and alternate_runners:
+            if len(active) != 1 or set(alternate_runners).intersection(processes):
+                raise RuntimeError("the alternate runner was still loaded after the primary model resumed")
+            alternate_runners = []
         write({
             "kind": kind,
             "session": session,
